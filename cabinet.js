@@ -102,8 +102,6 @@
   byId("launch").onclick = () => window.Flight.start();
   const hangar = byId("hangar");
   const gearNames = {weapon: "双联机炮", shield: "机体护盾"};
-  const cannonRates = ["5.6", "6.5", "7.4", "8.3"];
-  const tierCaps = {weapon: 3, shield: 2};
   let buying = false;
   function renderHangar() {
     const equipment = window.Hangar.state();
@@ -111,17 +109,18 @@
     if (!hangar.open) return;
     for (const gear of hangar.querySelectorAll("[data-gear]")) {
       const kind = gear.dataset.gear;
-      const level = equipment[kind], price = window.Hangar.cost(kind, level);
-      const next = price === null ? level : level + 1;
-      gear.querySelector(".gear-level").textContent = "Lv." + level + "/" + tierCaps[kind];
-      const stat = kind === "weapon" ? cannonRates : [0, 1, 2];
-      const amount = String(stat[level]) + (level === next ? "" : " → " + stat[next]);
-      gear.querySelector("p").textContent = kind === "weapon" ? "每秒齐射 " + amount + " 轮" : "每关抵挡 " + amount + " 次伤害";
+      const {level,max,price,requiredStage,locked,effect,nextEffect} = window.Hangar.upgrade(kind);
+      gear.querySelector(".gear-level").textContent = "Lv." + level + "/" + max;
+      const describe = value => kind === "weapon" ? (1 / value).toFixed(1) : String(value);
+      const amount = describe(effect) + (price === null ? "" : " → " + describe(nextEffect));
+      const spread = level === max ? "，带侧向弹道" : level === max - 1 ? "，升级后追加侧向弹道" : "";
+      gear.querySelector("p").textContent = kind === "weapon" ? "每秒齐射 " + amount + " 轮" + spread : "每关抵挡 " + amount + " 次伤害";
       const button = gear.querySelector("button");
-      button.disabled = buying || price === null || price > equipment.coins;
-      button.textContent = price === null ? "已满级" : "升级 · " + price + " 金币";
+      button.disabled = buying || locked || price === null || price > equipment.coins;
+      button.textContent = locked ? "待解锁" : price === null ? "已满级" : "升级 · " + price + " 金币";
       button.setAttribute("aria-label", gearNames[kind] + "，" + button.textContent);
-      gear.querySelector(".gear-cost").textContent = price !== null && equipment.coins < price ? "还差 " + (price - equipment.coins) + " 金币" : "";
+      gear.querySelector(".gear-cost").textContent = locked ? "通关第 " + requiredStage + " 关" :
+        price !== null && equipment.coins < price ? "还差 " + (price - equipment.coins) + " 金币" : "";
     }
   }
   function openHangar() {

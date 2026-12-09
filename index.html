@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#0e1b25">
   <title>贴云飞行 · 云际街机</title>
   <link rel="icon" href="wing.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="cabinet.css?v=1.2.0">
+  <link rel="stylesheet" href="cabinet.css?v=1.3.0">
   <script defer src="scenery.js?v=1.2.0"></script>
-  <script defer src="sprites.js?v=1.2.0"></script>
-  <script defer src="hangar.js?v=1.2.0"></script>
-  <script defer src="flight.js?v=1.2.0"></script>
-  <script defer src="cabinet.js?v=1.2.0"></script>
+  <script defer src="sprites.js?v=1.3.0"></script>
+  <script defer src="hangar.js?v=1.3.0"></script>
+  <script defer src="flight.js?v=1.3.0"></script>
+  <script defer src="cabinet.js?v=1.3.0"></script>
 </head>
 <body>
   <header class="mast"><div class="mast-inner">
@@ -28,7 +28,7 @@
           <span class="route-label" aria-hidden="true">选择航线</span>
           <button class="route" data-stage="1" data-brief="掠过群岛，穿越弹幕。" aria-pressed="true"><span class="pixel">01</span><strong>珊瑚海岸</strong></button>
           <button class="route" data-stage="2" data-brief="虚线交会时，避开双机俯冲。" aria-pressed="false"><span class="pixel">02</span><strong>日落峡湾</strong></button>
-          <button class="route" data-stage="3" data-brief="跟着青色缺口，穿过四排弹幕。" aria-pressed="false"><span class="pixel">03</span><strong>极光前哨</strong></button>
+          <button class="route" data-stage="3" data-brief="穿过弹幕缺口，迎战冰翼守卫。" aria-pressed="false"><span class="pixel">03</span><strong>极光前哨</strong></button>
           <button class="route" data-stage="4" data-brief="灯道亮起前，切入暗区。" aria-pressed="false"><span class="pixel">04</span><strong>雾港灯阵</strong></button>
           <button class="route" data-stage="5" data-brief="留意风向，迎风修正航线。" aria-pressed="false"><span class="pixel">05</span><strong>风暴航道</strong></button>
           <button class="route" data-stage="6" data-brief="躲过齐射，瞄准暴露的核心。" data-objective="在 60 秒内击破旗舰。" aria-pressed="false"><span class="pixel">06</span><strong>赤环旗舰</strong></button>
@@ -69,9 +69,9 @@
         <div class="guide"><div class="guide-icon gold"><i data-icon="bolt"></i></div><div><h3>擦弹充能</h3><p>贴近子弹蓄能，满格后击落敌机触发闪电</p></div></div>
       </div>
       <details class="release-notes" id="releaseNotes">
-        <summary>版本更新 <span>v1.2.0</span></summary>
-        <p><time datetime="2026-11-25">2026 年 11 月 25 日</time> · 装备机库与旗舰决战</p>
-        <p>击落敌机获得金币，回到机库可提升机炮射速和护盾容量。新航线「雾港灯阵」「风暴航道」「赤环旗舰」已开放，六关共用装备。</p>
+        <summary>版本更新 <span>v1.3.0</span></summary>
+        <p><time datetime="2026-12-09">2026 年 12 月 9 日</time> · 航线机型与装备进阶</p>
+        <p>通关后可解锁高阶机炮和护盾。六关都有自己的机型，极光前哨加入冰翼守卫，各关的攻击预警也更清晰。</p>
         <a href="https://github.com/Coredell16/cloud-skimmer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">在 GitHub 查看完整更新记录</a>
       </details>
     </section>
@@ -82,7 +82,7 @@
       <div class="balance-row"><span>可用金币</span><strong class="wallet"><i data-icon="coin"></i><span id="shopBalance">0</span></strong></div>
       <div class="gear" data-gear="weapon"><span class="gear-icon"><i data-icon="cannon"></i></span><div class="gear-info"><h3>双联机炮 <small class="gear-level"></small></h3><p></p></div><div class="gear-action"><button class="buy" data-buy="weapon"></button><small class="gear-cost"></small></div></div>
       <div class="gear" data-gear="shield"><span class="gear-icon"><i data-icon="shield"></i></span><div class="gear-info"><h3>机体护盾 <small class="gear-level"></small></h3><p></p></div><div class="gear-action"><button class="buy" data-buy="shield"></button><small class="gear-cost"></small></div></div>
-      <p class="shop-help">普通机 3 金币，精英机 6 金币，旗舰 30 金币。升级从下次起飞生效，每关都能使用。</p>
+      <p class="shop-help">通关第 2、3、4 关分别解锁机炮 Lv.4、护盾 Lv.3 和机炮 Lv.5。解锁后可用金币购买，下次起飞生效。</p>
       <p id="shopMessage" role="status" aria-live="polite"></p>
     </div>
   </dialog>

@@ -2,14 +2,18 @@
 (() => {
   "use strict";
   const key = "skimmer.hangar.v1";
-  const prices = {weapon: [15, 36, 66], shield: [21, 48]};
-  const empty = {coins: 0, weapon: 0, shield: 0, revision: 0};
+  const gear = {
+    weapon: {prices: [15, 36, 66, 90, 125], requires: [0, 0, 0, 2, 4], effects: [.18, .155, .135, .12, .104, .092]},
+    shield: {prices: [21, 48, 84], requires: [0, 0, 3], effects: [0, 1, 2, 3]}
+  };
+  const empty = {coins: 0, weapon: 0, shield: 0, cleared: 0, revision: 0};
   const number = (value, max) => Number.isSafeInteger(value) ? Math.max(0, Math.min(value, max)) : 0;
   function account(value) {
     return {
       coins: number(value?.coins, Number.MAX_SAFE_INTEGER),
-      weapon: number(value?.weapon, prices.weapon.length),
-      shield: number(value?.shield, prices.shield.length),
+      weapon: number(value?.weapon, gear.weapon.prices.length),
+      shield: number(value?.shield, gear.shield.prices.length),
+      cleared: number(value?.cleared, 63),
       revision: number(value?.revision, Number.MAX_SAFE_INTEGER)
     };
   }
@@ -70,12 +74,22 @@
       tx.onabort = () => reject(tx.error ?? new Error("Storage transaction failed"));
     }).catch(() => changeLocally(edit));
   }
-  function cost(kind, level) { return prices[kind]?.[level] ?? null; }
+  function clearedStage(mask, stage) { return Boolean(mask & (1 << (stage - 1))); }
+  function upgrade(kind, stored = current) {
+    if (!Object.hasOwn(gear, kind)) return null;
+    const item = gear[kind];
+    const level = stored[kind], max = item.prices.length;
+    const price = item.prices[level] ?? null;
+    const requiredStage = item.requires[level] || 0;
+    return {level, max, price, requiredStage, locked: requiredStage > 0 && !clearedStage(stored.cleared, requiredStage),
+      effect: item.effects[level], nextEffect: item.effects[Math.min(level + 1, max)]};
+  }
   function buy(kind) {
     return change(stored => {
-      if (!Object.hasOwn(prices, kind) || ["play", "paused"].includes(window.Flight?.state().mode)) return;
-      const price = cost(kind, stored[kind]);
-      if (price === null || stored.coins < price) return;
+      const offer = upgrade(kind, stored);
+      if (!offer || offer.locked || offer.price === null || stored.coins < offer.price ||
+          ["play", "paused"].includes(window.Flight?.state().mode)) return;
+      const {price} = offer;
       return {...stored, coins: stored.coins - price, [kind]: stored[kind] + 1, revision: stored.revision + 1};
     });
   }
@@ -84,6 +98,14 @@
     return change(stored => ({...stored, coins: Math.min(Number.MAX_SAFE_INTEGER, stored.coins + amount),
       revision: stored.revision + 1}));
   }
-  window.Hangar = {state: () => ({...current}), cost, buy, earn, refresh: () => change()};
+  function clearStage(stage) {
+    if (!Number.isInteger(stage) || stage < 1 || stage > 6) return Promise.resolve(false);
+    return change(stored => {
+      if (clearedStage(stored.cleared, stage)) return;
+      return {...stored, cleared: stored.cleared | (1 << (stage - 1)), revision: stored.revision + 1};
+    });
+  }
+  window.Hangar = {state: () => ({...current}), upgrade, buy, earn, clearStage,
+    hasCleared: stage => clearedStage(current.cleared, stage), refresh: () => change()};
   change().catch(() => {});
 })();

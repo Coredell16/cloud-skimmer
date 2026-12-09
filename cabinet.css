@@ -131,7 +131,7 @@ html.theater .stage{height:calc(100dvh - 140px);min-height:160px}
 .gear-info{flex:1}
 .gear h3{margin:0 0 5px;font-size:16px}.gear-level{font:12px Consolas,monospace;color:#b2c5c4;white-space:nowrap}
 .gear p,.shop-help{font-size:12px;margin:0;color:#b6caca;line-height:1.7}
-.gear-action{display:grid;justify-items:end;gap:3px}
+.gear-action{display:grid;justify-items:end;gap:3px;flex-shrink:0}
 .buy{font-size:13px;font-weight:750;min-height:37px;padding:0 8px;background:#f7ce78;color:#253540;border:1px solid #f8dd9c;border-radius:3px;white-space:nowrap}
 .buy:disabled{opacity:1;background:#263d47;color:#a7b9bb;border-color:#405762;cursor:default}
 .gear-cost{color:#c1b295;font-size:11px}.gear-cost:empty,#shopMessage:empty{display:none}

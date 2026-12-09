@@ -196,12 +196,65 @@
     rect(ink,-2,48,4,3);
   }
 
+  const wingProfiles = {
+    sweeper: {edge:'#8b4736', body:'#dfa040', trim:'#fff0a1', wings:[4,18,13,20,31,11,32,21,26,42,16,47,7,43]},
+    dart: {edge:'#453f78', body:'#8a72c2', trim:'#b2edff', wings:[4,15,9,26,25,46,23,51,13,48,5,42]},
+    patrol: {edge:'#405852', body:'#73a093', trim:'#ffc86e', wings:[5,20,16,21,29,19,30,39,26,50,19,50,17,36,5,39]},
+    wing: {edge:'#1d5f61', body:'#4aa492', trim:'#b8f9dd', wings:[4,14,15,20,32,34,31,41,22,39,13,53,5,43]},
+    escort: {edge:'#692e4a', body:'#b84b67', trim:'#ffd097', wings:[5,22,17,20,25,12,31,15,30,35,24,33,25,47,16,49,6,43]},
+    guardian: {edge:'#344874', body:'#67a7cc', trim:'#d6faff', wings:[6,11,17,9,31,4,33,14,29,36,19,45,19,54,12,56,5,42]}
+  };
+
+  function makeVariant(g, kind) {
+    const {shape, both, rect, pair} = painter(g);
+    const {edge, body, trim, wings} = wingProfiles[kind];
+    both(ink,wings);
+    both(body,wings.map((value, index) => index % 2 ? 32 + Math.round((value-32)*.81) : Math.round(value*.90)));
+    g.globalCompositeOperation = 'source-atop';
+    both(edge,[8,34,16,28,25,29,24,36,16,42,8,42]);
+    both(trim,[10,27,21,24,27,25,18,29,11,30]);
+    g.globalCompositeOperation = 'source-over';
+    pair(ink,10,32,5,17);
+    pair(lightSteel,11,34,2,10);
+    pair(trim,10,46,4,2);
+    shape(ink,[-2,5,2,5,7,15,9,32,6,44,4,53,-4,53,-6,44,-9,32,-7,15]);
+    shape(edge,[-1,7,1,7,5,15,7,32,4,44,3,51,-3,51,-5,44,-7,32,-6,15]);
+    shape(body,[0,8,4,16,5,30,3,40,0,48,-4,40,-5,30,-4,16]);
+    shape(ink,[-3,18,3,18,5,23,4,30,0,34,-4,30,-5,24]);
+    shape(trim,[-2,19,2,19,3,23,1,28,-2,28,-3,23]);
+    rect(white,-1,20,2,3);
+    if (kind === 'guardian') {
+      both(steel,[13,13,27,7,30,11,26,23,19,26,14,25]);
+      both(trim,[16,14,27,8,28,11,22,16,17,17]);
+      pair(white,22,35,5,2);
+    }
+  }
+
+  function makePilotVariant(g, color, profile) {
+    const {both, pair} = painter(g);
+    both(ink,profile);
+    makePlayer(g);
+    const housing = profile.map((value,index) => index % 2 ? 37 + Math.round((value-37)*.84) : Math.round(value*.93));
+    both(color,housing);
+    pair(ivory,19,37,4,2);
+    pair(color,5,38,2,6);
+  }
+
   const designs = {};
+  const pilotProfiles = [
+    ['#c2a363',[12,25,24,21,29,22,30,38,22,42,14,38]],
+    ['#91bddd',[12,28,21,30,29,43,27,47,21,45,15,36]],
+    ['#e0ba78',[13,26,28,28,30,32,30,44,25,46,22,38,13,35]],
+    ['#6fd8bc',[13,32,22,31,31,26,30,41,24,46,15,43]],
+    ['#ea8785',[12,28,19,23,27,23,31,30,29,44,25,47,19,37]]
+  ];
   for (const [name, paint, engines] of [
     ['player', makePlayer, [[-6.5,57], [6.5,57]]],
     ['enemy', makeRaider, [[-5.5,51], [5.5,51]]],
     ['enemy2', makeHornet, [[-10,50], [10,50]]],
-    ['boss', makeFlagship, [[-19,45], [19,45], [0,51]]]
+    ['boss', makeFlagship, [[-19,45], [19,45], [0,51]]],
+    ...Object.keys(wingProfiles).map(kind => [kind, g => makeVariant(g,kind), [[-12,49],[12,49]]]),
+    ...pilotProfiles.map(([color,profile],index) => ['player'+(index+2), g => makePilotVariant(g,color,profile), [[-6.5,57],[6.5,57]]])
   ]) {
     const sprite = newCanvas();
     paint(sprite.getContext('2d'));
@@ -219,14 +272,15 @@
     if (!design || size <= 0) return;
     const roll = Math.max(-1, Math.min(1, bank));
     const unit = size / 64;
+    const player = kind.startsWith('player');
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(x, y);
-    ctx.rotate((kind === 'player' ? 0 : Math.PI) + roll * 0.14);
+    ctx.rotate((player ? 0 : Math.PI) + roll * 0.14);
     ctx.scale(unit * (1 - 0.13 * Math.abs(roll)), unit);
     ctx.save();
     ctx.globalAlpha *= 0.23;
-    ctx.drawImage(design.shadow, -center + 3, kind === 'player' ? -25 : -34);
+    ctx.drawImage(design.shadow, -center + 3, player ? -25 : -34);
     ctx.restore();
     ctx.translate(-center, -29);
     const beat = Math.floor(time * 12) % 4;
